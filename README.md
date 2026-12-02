@@ -9,7 +9,8 @@ It runs fully in memory on a laptop on day one. Each phase turns on a real Azure
 - **[docs/az305-gap-analysis.md](docs/az305-gap-analysis.md)**: your 10 phases against the official AZ-305 outline
   (April 2026), and what was added.
 - **[docs/portal-guide.pdf](docs/portal-guide.pdf)**: new to Azure? A beginner's guide that builds phase 1 by clicking
-  in the Azure Portal, then maps every click to the CLI and the Bicep. Its source is
+  in the Azure Portal, then maps every click to the CLI and the Bicep. Part 5 builds phase 13's hub-and-spoke network
+  the same way. Its source is
   [docs/portal-guide.html](docs/portal-guide.html).
 - **[docs/AZURE_DEVELOPMENT_GUIDE.md](docs/AZURE_DEVELOPMENT_GUIDE.md)**: how the code works with Azure, for
   beginners. Every Azure class, setting and permission, how the services connect, request flows with diagrams, and
