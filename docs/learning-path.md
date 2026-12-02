@@ -913,6 +913,10 @@ Two hands-on labs share one hub VNet: **Azure Firewall** for the spoke's outboun
 and a **DNS Private Resolver** to a simulated on-premises site ([hybrid lab](#hybrid-lab-on-premises-over-a-vpn)). Do
 either one alone, or both. ExpressRoute, Virtual WAN and hybrid identity stay design-only: see the architect's questions.
 
+> **New to networking?** Part 5 of [portal-guide.pdf](portal-guide.pdf) builds this hub and spoke by hand first: two
+> VNets, the peering, the route table and (optionally) the firewall, in a throwaway resource group. It costs nothing
+> without the firewall.
+
 **Switches (firewall lab):** `deployFirewall = true`. It needs `deployNetwork` and `enablePrivateEndpoints` (phases 2 and 4): the
 firewall allows only the few public services the apps use, so the data stores must already be private. Keep
 `deployMessaging` (phase 5) on for the break-it step.

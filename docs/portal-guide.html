@@ -1,6 +1,7 @@
 <!doctype html>
 <!--
-  Source of docs/portal-guide.pdf, a beginner's visual guide to CloudMart's phase 1 foundation in the Azure Portal.
+  Source of docs/portal-guide.pdf, a beginner's visual guide to CloudMart's phase 1 foundation in the Azure Portal,
+  with phase 13's hub-and-spoke network as Part 5.
   To rebuild the PDF, print this file with Chrome or Edge (headless):
     chrome --headless --no-pdf-header-footer --generate-pdf-document-outline --print-to-pdf=docs/portal-guide.pdf docs/portal-guide.html
   The page numbers in the contents are filled in by hand (or by a two-pass script) after a first print.
@@ -219,6 +220,14 @@ table.names td, table.phases td { padding: 2.5px 7px; }
 .toc a .pn { flex: 0 0 auto; padding-left: 4px; font-weight: 600; color: var(--accent); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .two > div { min-width: 0; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.three > .box { margin: 0; }
+.mock .opt { padding: 2px 0; }
+code.cli { display: block; white-space: pre; background: none; padding: 0; font-size: 7.6pt; line-height: 1.42; }
+table.names.net code { font-size: 7.9pt; }
+table.names.net td:last-child { white-space: nowrap; }
+table.tight { font-size: 8.2pt; line-height: 1.42; }
+table.tight td { padding: 3px 6px; }
 .kbd { border: 1px solid #b9c2cd; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; font-size: 8pt; background: #fbfcfd; }
 .notebook td { height: 22px; }
 .notebook td:first-child { width: 36%; font-weight: 600; }
@@ -261,7 +270,7 @@ table.names td, table.phases td { padding: 2.5px 7px; }
     <div><b>1 · Understand</b>Portal, CLI and Bicep, and the five ideas that make Azure make sense.</div>
     <div><b>2 · Build</b>Thirteen illustrated steps that recreate what <span class="mono">infra/main.bicep</span> builds.</div>
     <div><b>3 · Run</b>Put the CloudMart code on it and watch it work in the portal.</div>
-    <div><b>4 · Clean up</b>Connect clicks to code, delete everything, fix common errors.</div>
+    <div><b>4 · Go further</b>Connect clicks to code, build a hub-and-spoke network, delete everything.</div>
   </div>
   <div class="foot"><span>For the CloudMart repository · phase 1 foundation · Edition October 2026</span><span>No Azure experience needed</span></div>
 </section>
@@ -275,7 +284,7 @@ table.names td, table.phases td { padding: 2.5px 7px; }
       <h3>You will need</h3>
       <ul>
         <li>A web browser and an <b>Azure subscription</b> where you are allowed to create things. A free account works (see Step 1).</li>
-        <li>About <b>2 to 3 hours</b> for Part 2. You can stop between steps.</li>
+        <li>About <b>2 to 3 hours</b> for Part 2. You can stop between steps. Part 5 (networking) takes about an hour and works on its own.</li>
         <li>An email address for budget and alert emails.</li>
         <li>For Part 3 only: a laptop with the .NET 10 SDK, Node.js 24, Git and the Azure CLI (CloudMart's <span class="mono">docs/learning-path.md</span>, phase 0).</li>
       </ul>
@@ -324,11 +333,21 @@ table.names td, table.phases td { padding: 2.5px 7px; }
       <a href="#p4-rosetta"><span class="n">Portal ↔ CLI ↔ Bicep cheat sheet</span><span class="pn" data-for="p4-rosetta">31</span></a>
       <a href="#p4-real"><span class="n">Now do it the real way, with Bicep</span><span class="pn" data-for="p4-real">32</span></a>
     </div>
-    <div class="g"><b>Part 5 · Clean up and reference</b>
-      <a href="#p5"><span class="n">Clean up: delete everything</span><span class="pn" data-for="p5">33</span></a>
-      <a href="#trouble"><span class="n">Troubleshooting: messages and fixes</span><span class="pn" data-for="trouble">34</span></a>
-      <a href="#glossary"><span class="n">Glossary</span><span class="pn" data-for="glossary">35</span></a>
-      <a href="#next"><span class="n">What's next</span><span class="pn" data-for="next">36</span></a>
+    <div class="g"><b>Part 5 · Connect networks: hub and spoke</b>
+      <a href="#p5"><span class="n">5.1 The idea: one hub, many spokes</span><span class="pn" data-for="p5">33</span></a>
+      <a href="#p5-plan"><span class="n">5.2 Three rules, and what you will build</span><span class="pn" data-for="p5-plan">34</span></a>
+      <a href="#s14"><span class="n">Step 14 · Hub virtual network</span><span class="pn" data-for="s14">35</span></a>
+      <a href="#s15"><span class="n">Step 15 · Spoke virtual network</span><span class="pn" data-for="s15">36</span></a>
+      <a href="#s16"><span class="n">Step 16 · Peer the hub and the spoke</span><span class="pn" data-for="s16">37</span></a>
+      <a href="#s17"><span class="n">Step 17 · Route table to the firewall</span><span class="pn" data-for="s17">38</span></a>
+      <a href="#s18"><span class="n">Step 18 · Azure Firewall Basic (optional)</span><span class="pn" data-for="s18">39</span></a>
+      <a href="#p5-code"><span class="n">5.3 Cheat sheet, then delete it today</span><span class="pn" data-for="p5-code">41</span></a>
+    </div>
+    <div class="g"><b>Part 6 · Clean up and reference</b>
+      <a href="#p6"><span class="n">Clean up: delete everything</span><span class="pn" data-for="p6">42</span></a>
+      <a href="#trouble"><span class="n">Troubleshooting: messages and fixes</span><span class="pn" data-for="trouble">43</span></a>
+      <a href="#glossary"><span class="n">Glossary</span><span class="pn" data-for="glossary">44</span></a>
+      <a href="#next"><span class="n">What's next</span><span class="pn" data-for="next">45</span></a>
     </div>
   </div>
 </section>
@@ -525,11 +544,11 @@ table.names td, table.phases td { padding: 2.5px 7px; }
     <tr><td>Log search alert rule</td><td>Per rule per month</td><td>≈ $1.50 a month (pro-rated)</td></tr>
     <tr><td>Resource group, identities, budget, policy, lock</td><td>Free</td><td>$0</td></tr>
   </table>
-  <div class="box check"><div class="t">The bottom line</div><p>If you do Part 2 and Part 3 in one sitting and delete everything in Part 5, expect <b>well under US$1</b>. Leave it running for a month and it is roughly US$15.</p></div>
+  <div class="box check"><div class="t">The bottom line</div><p>If you do Part 2 and Part 3 in one sitting and delete everything in Part 6, expect <b>well under US$1</b>. Leave it running for a month and it is roughly US$15.</p></div>
   <h3>Three habits that protect you</h3>
   <div class="flow green">
     <div><em>1</em><b>Budget first</b>Create a budget with email alerts before anything else (Step 3).</div>
-    <div><em>2</em><b>Delete when done</b>Delete the whole resource group at the end (Part 5).</div>
+    <div><em>2</em><b>Delete when done</b>Delete the whole resource group at the end (Part 6).</div>
     <div><em>3</em><b>Look the next day</b>Open Cost Management and check that spending stopped.</div>
   </div>
   <div class="box warn"><div class="t">Watch out: a budget is an alarm, not a limit</div>
@@ -814,7 +833,7 @@ table.names td, table.phases td { padding: 2.5px 7px; }
 <!-- ------------------------------------------------ STEP 2 -->
 <section class="page" id="s2">
   <div class="step-head"><div class="step-num"><small>STEP</small><span>2</span></div><div><h2>Create the resource group</h2><div class="chips"><span class="chip"><b>TIME</b>3 min</span><span class="chip"><b>COST</b>free</span><span class="chip"><b>BICEP</b>infra/main.bicep (resource rg)</span></div></div></div>
-  <div class="box why"><div class="t">Why</div><p>A resource group is the folder for this whole lab. Everything in Part 2 goes inside it, and in Part 5 you delete the folder to delete everything at once.</p></div>
+  <div class="box why"><div class="t">Why</div><p>A resource group is the folder for this whole lab. Everything in Part 2 goes inside it, and in Part 6 you delete the folder to delete everything at once.</p></div>
   <div class="path"><span class="lbl">Click path</span><span class="p">Search</span><i>›</i><span class="p">Resource groups</span><i>›</i><span class="p">+ Create</span></div>
   <figure>
     <div class="mock">
@@ -1413,7 +1432,7 @@ functionAppConfig: {
   <h3>13b · Lock: prevent accidental deletion</h3>
   <div class="path"><span class="lbl">Click path</span><span class="p">rg-cloudmart-lab</span><i>›</i><span class="p">Settings</span><i>›</i><span class="p">Locks</span><i>›</i><span class="p">+ Add</span></div>
   <p>Lock name <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">no-delete</span>, Lock type <b>Delete</b> (called <code>CanNotDelete</code> in the CLI and Bicep), notes "lab safety" › <b>OK</b>. Now try to delete the storage account: Azure refuses, even though you are Owner.</p>
-  <div class="box warn"><div class="t">Watch out</div><p>A <b>Read-only</b> lock is much stronger than its name suggests: it also blocks actions that read via a POST, such as listing keys or restarting an app. And you must <b>remove the lock before Part 5</b>, or the clean-up fails.</p></div>
+  <div class="box warn"><div class="t">Watch out</div><p>A <b>Read-only</b> lock is much stronger than its name suggests: it also blocks actions that read via a POST, such as listing keys or restarting an app. And you must <b>remove the lock before Part 6</b>, or the clean-up fails.</p></div>
   <div class="box check"><div class="t">Part 2 done!</div><p>Open <code>rg-cloudmart-lab</code>. Its Overview lists everything you built (plus a few things Azure adds itself, such as the Function App's own plan and a <i>Failure Anomalies</i> alert). This is the phase 1 foundation of CloudMart.</p></div>
 </section>
 
@@ -1530,7 +1549,7 @@ az functionapp deployment source config-zip -g rg-cloudmart-lab -n func-cloudmar
   <h2>4.5 · Now do it the real way, with Bicep</h2>
   <p>You have built the foundation by hand in about two hours. CloudMart's Bicep builds the same thing, plus the pieces later phases need, in about five minutes, and can rebuild it identically any time.</p>
   <ol class="do">
-    <li><b>Clean up the lab first</b> (Part 5), so you don't pay twice and don't confuse the two copies.</li>
+    <li><b>Clean up the lab first</b> (Part 6), so you don't pay twice and don't confuse the two copies.</li>
     <li><b>Find your IDs in the portal</b>: search <b>Microsoft Entra ID</b> › <b>Users</b> › select yourself. Copy your <b>Object ID</b> and <b>User principal name</b>.</li>
     <li><b>Fill in</b> <code>infra/main.bicepparam</code>: <code>deployerPrincipalId</code> = your Object ID, <code>deployerPrincipalName</code> = your user principal name, <code>ownerEmail</code> = where alerts go.</li>
     <li><b>Preview, then deploy</b> from a terminal (your laptop, or <b>Cloud Shell</b> in the portal after cloning the repository there):
@@ -1545,7 +1564,393 @@ az deployment sub create  -l eastus2 -f infra/main.bicep -p infra/main.biceppara
 
 <!-- =============================================================== PART 5 -->
 <section class="page" id="p5">
-  <div class="part"><div class="k">Part 5</div><h1>Clean up and reference</h1><p>Delete everything, then keep the troubleshooting table and glossary handy.</p></div>
+  <div class="part"><div class="k">Part 5</div><h1>Connect networks: hub and spoke</h1><p>Phase 13's network, built by hand: a hub, a spoke, a peering between them and a route that sends the spoke's internet traffic to a firewall. Free unless you add the firewall.</p></div>
+  <h2>5.1 · The idea: one hub, many spokes</h2>
+  <p class="lead">A company rarely has just one app. Each app team wants its own virtual network, but some network services are expensive and need one owner: a firewall that decides what may leave, a VPN gateway to the office, DNS for private names. <b>Hub and spoke</b> puts those services in one central network, the <b>hub</b>. Every app gets its own network, a <b>spoke</b>, joined to the hub by <b>peering</b>.</p>
+  <figure>
+    <svg viewBox="0 0 680 306" role="img" aria-label="A hub virtual network with Azure Firewall, peered with the CloudMart spoke; another spoke and an on-premises site also connect to the hub" style="width:96%;margin:0 auto">
+      <defs>
+        <marker id="hsO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c76a00"/></marker>
+        <marker id="hsB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker>
+        <marker id="hsG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a96a6"/></marker>
+      </defs>
+      <!-- internet -->
+      <rect x="395" y="4" width="100" height="28" rx="14" fill="#fff" stroke="#9aa5b3" stroke-width="1.5"/>
+      <text x="445" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#1d2733">Internet</text>
+      <!-- another spoke -->
+      <rect x="4" y="48" width="170" height="96" rx="12" fill="#fff" stroke="#9aa5b3" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="16" y="68" font-size="11" font-weight="700" fill="#3a4654">Another spoke</text>
+      <text x="16" y="83" font-size="9.5" fill="#4a5868">a second app · 10.30.0.0/16</text>
+      <text x="16" y="103" font-size="9" fill="#9a4d00">no direct path to the</text>
+      <text x="16" y="115" font-size="9" fill="#9a4d00">CloudMart spoke (rule 2)</text>
+      <text x="16" y="134" font-size="8.5" font-style="italic" fill="#7a8594">not built in this guide</text>
+      <path d="M176 96 L 198 96" stroke="#8a96a6" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-start="url(#hsG)" marker-end="url(#hsG)"/>
+      <!-- on-premises -->
+      <rect x="4" y="170" width="170" height="104" rx="12" fill="#fff" stroke="#9aa5b3" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="16" y="190" font-size="11" font-weight="700" fill="#3a4654">On-premises</text>
+      <text x="16" y="205" font-size="9.5" fill="#4a5868">a shop's datacentre</text>
+      <text x="16" y="218" font-size="9.5" fill="#4a5868">192.168.0.0/16</text>
+      <text x="16" y="240" font-size="9" fill="#4a5868">site-to-site VPN to the</text>
+      <text x="16" y="252" font-size="9" fill="#4a5868">hub's gateway (hybrid lab)</text>
+      <text x="16" y="266" font-size="8.5" font-style="italic" fill="#7a8594">not built in this guide</text>
+      <path d="M176 210 L 210 210" stroke="#8a96a6" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-end="url(#hsG)"/>
+      <!-- hub -->
+      <rect x="200" y="48" width="280" height="238" rx="12" fill="#f5f8fc" stroke="#0b5cad" stroke-width="1.6"/>
+      <text x="214" y="67" font-size="11.5" font-weight="700" fill="#0a2f5c">Hub VNet</text>
+      <text x="214" y="82" font-size="9.5" fill="#4a5868">vnet-cloudmart-lab-hub · 10.0.0.0/16</text>
+      <rect x="212" y="92" width="256" height="42" rx="7" fill="#fff" stroke="#c9d6e6"/>
+      <text x="222" y="109" font-size="9.5" font-weight="700" fill="#1d2733">AzureFirewallSubnet</text>
+      <text x="222" y="124" font-size="9" fill="#4a5868">10.0.0.0/26 · Step 14</text>
+      <rect x="350" y="97" width="110" height="32" rx="6" fill="#fdf0dc" stroke="#e8b874"/>
+      <text x="405" y="110" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5c3000">Azure Firewall</text>
+      <text x="405" y="123" text-anchor="middle" font-size="8.5" fill="#6b5a45">10.0.0.4 · Step 18</text>
+      <rect x="212" y="140" width="256" height="42" rx="7" fill="#fff" stroke="#c9d6e6"/>
+      <text x="222" y="157" font-size="9.5" font-weight="700" fill="#1d2733">AzureFirewallManagementSubnet</text>
+      <text x="222" y="172" font-size="9" fill="#4a5868">10.0.0.64/26 · the firewall's management link</text>
+      <rect x="212" y="188" width="256" height="42" rx="7" fill="#fff" stroke="#c9d6e6"/>
+      <text x="222" y="205" font-size="9.5" font-weight="700" fill="#1d2733">GatewaySubnet</text>
+      <text x="222" y="220" font-size="9" fill="#4a5868">10.0.1.0/27 · Step 14</text>
+      <rect x="350" y="193" width="110" height="32" rx="6" fill="#f1f3f6" stroke="#9aa5b3" stroke-dasharray="4 3"/>
+      <text x="405" y="206" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3a4654">VPN gateway</text>
+      <text x="405" y="219" text-anchor="middle" font-size="8.5" fill="#5d6876">hybrid lab</text>
+      <rect x="212" y="236" width="256" height="42" rx="7" fill="#fff" stroke="#c9d6e6"/>
+      <text x="222" y="253" font-size="9.5" font-weight="700" fill="#1d2733">snet-dns-inbound</text>
+      <text x="222" y="268" font-size="9" fill="#4a5868">10.0.2.0/28 · Bicep only</text>
+      <rect x="350" y="241" width="110" height="32" rx="6" fill="#f1f3f6" stroke="#9aa5b3" stroke-dasharray="4 3"/>
+      <text x="405" y="254" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3a4654">DNS resolver</text>
+      <text x="405" y="267" text-anchor="middle" font-size="8.5" fill="#5d6876">hybrid lab</text>
+      <!-- spoke -->
+      <rect x="520" y="48" width="156" height="238" rx="12" fill="#f5f8fc" stroke="#0b5cad" stroke-width="1.6"/>
+      <text x="532" y="67" font-size="11.5" font-weight="700" fill="#0a2f5c">Spoke VNet</text>
+      <text x="532" y="82" font-size="9.5" fill="#4a5868">vnet-cloudmart-lab</text>
+      <text x="532" y="95" font-size="9" fill="#4a5868">10.20.0.0/16 · Step 15</text>
+      <rect x="530" y="104" width="136" height="58" rx="7" fill="#fff" stroke="#c9d6e6"/>
+      <text x="540" y="120" font-size="9.5" font-weight="700" fill="#1d2733">snet-appservice</text>
+      <text x="540" y="133" font-size="9" fill="#4a5868">10.20.1.0/24 · the API</text>
+      <rect x="538" y="139" width="120" height="17" rx="8" fill="#fdf0dc" stroke="#e8b874"/>
+      <text x="598" y="151" text-anchor="middle" font-size="8.4" font-weight="600" fill="#5c3000">route table · Step 17</text>
+      <rect x="530" y="168" width="136" height="42" rx="7" fill="#fff" stroke="#c9d6e6"/>
+      <text x="540" y="185" font-size="9.5" font-weight="700" fill="#1d2733">snet-functions</text>
+      <text x="540" y="200" font-size="9" fill="#4a5868">10.20.2.0/24 · same route</text>
+      <rect x="530" y="216" width="136" height="58" rx="7" fill="#fff" stroke="#c9d6e6"/>
+      <text x="540" y="232" font-size="9.5" font-weight="700" fill="#1d2733">snet-private-endpoints</text>
+      <text x="540" y="246" font-size="9" fill="#4a5868">10.20.6.0/24 · data stores</text>
+      <text x="540" y="262" font-size="8.5" fill="#0f7b3f">direct: a /32 route each</text>
+      <!-- the route out -->
+      <path d="M530 128 C 502 128, 492 113, 462 113" stroke="#c76a00" stroke-width="2" fill="none" marker-end="url(#hsO)"/>
+      <path d="M440 97 L 440 35" stroke="#c76a00" stroke-width="2" fill="none" marker-end="url(#hsO)"/>
+      <text x="432" y="43" text-anchor="end" font-size="9" fill="#4a5868">out through one public IP</text>
+      <circle cx="500" cy="103" r="8" fill="#d13438"/><text x="500" y="106.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">1</text>
+      <circle cx="453" cy="62" r="8" fill="#d13438"/><text x="453" y="65.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">2</text>
+      <!-- peering -->
+      <path d="M484 262 L 516 262" stroke="#0b5cad" stroke-width="3" fill="none" marker-start="url(#hsB)" marker-end="url(#hsB)"/>
+      <text x="500" y="301" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0b5cad">peering · Step 16</text>
+    </svg>
+    <figcaption><b>CloudMart's phase 13 network.</b> Solid boxes are what you build in Steps 14–18. Dashed ones are the learning path's hybrid lab, or apps that don't exist yet.</figcaption>
+  </figure>
+  <ul class="legend one">
+    <li><i class="cn">1</i><b>The route.</b> A route table on the spoke's app subnets sends every packet bound for the internet (<code>0.0.0.0/0</code>) to the firewall's private IP. It crosses the peering like any other private traffic.</li>
+    <li><i class="cn">2</i><b>The firewall</b> checks its rules. Allowed traffic leaves from the firewall's one public IP; everything else is dropped and logged.</li>
+  </ul>
+  <div class="box why"><div class="t">Why not one big network?</div><p>Separate networks give each team its own space and access rights, limit what one mistake can break, and let a central team own the firewall and the link to on-premises. In an Azure <b>landing zone</b> the hub usually sits in its own subscription, run by a platform team. CloudMart keeps the hub and the spoke in one resource group to stay simple.</p></div>
+</section>
+
+<section class="page" id="p5-plan">
+  <h2>5.2 · Three rules, and what you will build</h2>
+  <div class="three">
+    <div class="box why"><div class="t">1 · Peering joins two networks</div><p>Resources in peered VNets talk over private IPs on Microsoft's network, as if they were one. Their address ranges must not overlap. A peering is two links, one on each VNet.</p></div>
+    <div class="box warn"><div class="t">2 · Peering isn't transitive</div><p>If spoke A and spoke B both peer with the hub, A still can't reach B. Spoke-to-spoke traffic needs a route through the hub's firewall, or a peering of its own.</p></div>
+    <div class="box note"><div class="t">3 · Routes decide the path</div><p>Every subnet gets system routes from Azure. A <b>route table</b> adds your own and overrides them. The most specific match wins: a private endpoint's <code>/32</code> beats <code>0.0.0.0/0</code>.</p></div>
+  </div>
+  <h3>When the API calls something on the internet</h3>
+  <div class="flow">
+    <div><em>1</em><b>The API calls out</b>from <code>snet-appservice</code> in the spoke.</div>
+    <div><em>2</em><b>The route table</b>says <code>0.0.0.0/0</code> goes to <code>10.0.0.4</code>.</div>
+    <div><em>3</em><b>The peering</b>carries the packet into the hub.</div>
+    <div><em>4</em><b>The firewall</b>checks its allow-list.</div>
+    <div><em>5</em><b>It leaves</b>from the firewall's public IP, or is dropped.</div>
+  </div>
+  <h3>What you will build</h3>
+  <table class="names net">
+    <tr><th style="width:5%">Step</th><th style="width:19%">Resource</th><th style="width:31%">Name in this lab</th><th style="width:30%">Name made by Bicep</th><th>Cost</th></tr>
+    <tr><td>14</td><td>Resource group</td><td><code>rg-cloudmart-net-lab</code></td><td><code>rg-cloudmart-dev</code></td><td>free</td></tr>
+    <tr><td>14</td><td>Hub VNet, 3 subnets</td><td><code>vnet-cloudmart-lab-hub</code></td><td><code>vnet-cloudmart-dev-hub</code></td><td>free</td></tr>
+    <tr><td>15</td><td>Spoke VNet, 1 subnet</td><td><code>vnet-cloudmart-lab</code></td><td><code>vnet-cloudmart-dev</code></td><td>free</td></tr>
+    <tr><td>16</td><td>Peering, both ways</td><td><code>peer-to-vnet-cloudmart-lab</code><br><code>peer-to-vnet-cloudmart-lab-hub</code></td><td>same pattern</td><td>per GB; ≈ 0 here</td></tr>
+    <tr><td>17</td><td>Route table and route</td><td><code>vnet-cloudmart-lab-egress-rt</code></td><td><code>vnet-cloudmart-dev-egress-rt</code></td><td>free</td></tr>
+    <tr><td>18</td><td>Firewall, policy, 2 public IPs (optional)</td><td><code>afw-cloudmart-lab</code><br><code>afwp-cloudmart-lab</code></td><td><code>afw-cloudmart-dev</code><br><code>afwp-cloudmart-dev</code></td><td>≈ US$0.40/hour</td></tr>
+  </table>
+  <div class="box why"><div class="t">Why a new resource group?</div><p>Step 13 put a delete lock on <code>rg-cloudmart-lab</code>, which would stop you removing the firewall the same day. A group of its own keeps this part independent (you can do it even if you skipped Parts 2–4), and one delete removes all of it.</p></div>
+  <div class="box warn"><div class="t">Watch out: the firewall bills by the hour</div><p>Steps 14–17 cost nothing. Azure Firewall Basic is billed for every hour it exists, busy or idle (about US$0.40 an hour, or US$290 a month), and a partial hour counts as a full one. Do Step 18 only if you can delete the group the same day (5.3). Allow about an hour for this part.</p></div>
+</section>
+
+<!-- ------------------------------------------------ STEP 14 -->
+<section class="page" id="s14">
+  <div class="step-head"><div class="step-num"><small>STEP</small><span>14</span></div><div><h2>Hub virtual network: the shared centre</h2><div class="chips"><span class="chip"><b>TIME</b>10 min</span><span class="chip"><b>COST</b>free</span><span class="chip"><b>BICEP</b>infra/modules/firewall-hub.bicep</span></div></div></div>
+  <div class="box why"><div class="t">Why</div><p>A <b>virtual network</b> (VNet) is your private network in Azure: an address range you choose, cut into <b>subnets</b>. The hub holds the services every spoke shares, and some of them only work in a subnet with a fixed name.</p></div>
+  <p>First create the resource group <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">rg-cloudmart-net-lab</span> in <b>East US 2</b>, exactly as in Step 2. Then:</p>
+  <div class="path"><span class="lbl">Click path</span><span class="p">Search</span><i>›</i><span class="p">Virtual networks</span><i>›</i><span class="p">+ Create</span></div>
+  <figure>
+    <div class="mock">
+      <div class="crumb">Home › Virtual networks ›</div>
+      <div class="ttl">Create virtual network</div>
+      <div class="tabs"><span>Basics <i class="cn">1</i></span><span>Security <i class="cn">2</i></span><span class="on">IP addresses</span><span>Tags</span><span>Review + create</span></div>
+      <div class="body">
+        <div class="sec">IPv4 address space <i class="cn">3</i></div>
+        <div class="row"><div class="in hl">10.0.0.0/16</div><div class="hint" style="margin:0">10.0.0.0 - 10.0.255.255 · 65,536 addresses</div></div>
+        <table>
+          <tr><th>Subnets</th><th>IP address range</th><th>Size</th></tr>
+          <tr><td class="hl">AzureFirewallSubnet</td><td>10.0.0.0 - 10.0.0.63</td><td>/26 (64 addresses)</td></tr>
+          <tr><td class="hl">AzureFirewallManagementSubnet</td><td>10.0.0.64 - 10.0.0.127</td><td>/26 (64 addresses)</td></tr>
+          <tr><td class="hl">GatewaySubnet</td><td>10.0.1.0 - 10.0.1.31</td><td>/27 (32 addresses)</td></tr>
+        </table>
+        <div class="lnk" style="margin-top:3px">+ Add a subnet <i class="cn">4</i></div>
+      </div>
+      <div class="foot"><span class="btn p">Review + create</span><span class="btn">&lt; Previous</span><span class="btn">Next &gt;</span></div>
+    </div>
+    <figcaption>Simplified illustration of the IP addresses tab, with the three subnets in place.</figcaption>
+  </figure>
+  <ul class="legend one">
+    <li><i class="cn">1</i><b>Basics</b>: Resource group <code>rg-cloudmart-net-lab</code> · Virtual network name <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">vnet-cloudmart-lab-hub</span> · Region <b>East US 2</b>.</li>
+    <li><i class="cn">2</i><b>Security</b>: leave everything off. This tab can add a firewall too (<b>Enable Azure Firewall</b>). Don't use it: Step 18 creates one with its own form, so you see every choice.</li>
+    <li><i class="cn">3</i><b>IPv4 address space</b> <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">10.0.0.0/16</span>. The wizard proposes a subnet called <i>default</i>. Click it (<b>Edit subnet</b>): leave <b>Subnet template</b> on <i>Default</i>, set Name <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">AzureFirewallSubnet</span>, Starting address <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">10.0.0.0</span>, Size <b>/26</b> › <b>Save</b>.</li>
+    <li><i class="cn">4</i><b>+ Add a subnet</b> twice: <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">AzureFirewallManagementSubnet</span> at <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">10.0.0.64</span>, /26, and <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">GatewaySubnet</span> at <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">10.0.1.0</span>, /27. Then <b>Review + create</b> › <b>Create</b>: it takes seconds.</li>
+  </ul>
+  <div class="two">
+    <div class="box warn" style="margin:0"><div class="t">Watch out: these names are fixed</div><p>Azure puts a firewall only in a subnet called exactly <code>AzureFirewallSubnet</code>, Basic's management link in <code>AzureFirewallManagementSubnet</code> and a VPN gateway in <code>GatewaySubnet</code>. Type them exactly. Each firewall subnet needs at least a /26.</p></div>
+    <div class="box note" style="margin:0"><div class="t">Reading /16, /26, /27</div><p>The number after the slash is how many bits are fixed: /16 is 65,536 addresses, /24 is 256, /26 is 64, /27 is 32. Azure keeps five in every subnet (the first four and the last), so the firewall usually gets <code>.4</code>.</p></div>
+  </div>
+  <div class="box check"><div class="t">Check it worked</div><p><code>vnet-cloudmart-lab-hub</code> › <b>Settings</b> › <b>Subnets</b> lists the three subnets with the ranges above.</p></div>
+  <div class="box bicep"><div class="t">Same thing in Bicep</div><p><code>firewall-hub.bicep</code> creates the same VNet and works the ranges out with <code>cidrSubnet()</code>. It adds a fourth subnet, <code>snet-dns-inbound</code> (10.0.2.0/28), for the hybrid lab's DNS resolver.</p></div>
+</section>
+
+<!-- ------------------------------------------------ STEP 15 -->
+<section class="page" id="s15">
+  <div class="step-head"><div class="step-num"><small>STEP</small><span>15</span></div><div><h2>Spoke virtual network: where the app lives</h2><div class="chips"><span class="chip"><b>TIME</b>5 min</span><span class="chip"><b>COST</b>free</span><span class="chip"><b>BICEP</b>infra/modules/network.bicep</span></div></div></div>
+  <div class="box why"><div class="t">Why</div><p>In CloudMart the spoke is the app's own VNet from phase 2. The API, Functions and Container Apps send their outbound calls into its subnets, and private endpoints give the data stores private addresses there. Here you make a small stand-in with one of those subnets.</p></div>
+  <div class="path"><span class="lbl">Click path</span><span class="p">Search</span><i>›</i><span class="p">Virtual networks</span><i>›</i><span class="p">+ Create</span></div>
+  <table class="fields">
+    <tr><th>Field</th><th>Value</th><th>Why</th></tr>
+    <tr><td>Resource group</td><td><span class="v">rg-cloudmart-net-lab</span></td><td>Same group as the hub.</td></tr>
+    <tr><td>Virtual network name</td><td><span class="v">vnet-cloudmart-lab</span></td><td>Bicep's spoke is <code>vnet-cloudmart-dev</code>.</td></tr>
+    <tr><td>Region</td><td>East US 2</td><td>Same region as the hub (peering can cross regions, but costs more).</td></tr>
+    <tr><td>Security tab</td><td>everything off</td><td>The spoke borrows the hub's firewall.</td></tr>
+    <tr><td>IPv4 address space</td><td><span class="v">10.20.0.0/16</span></td><td>Change whatever the wizard proposes. It must not overlap the hub.</td></tr>
+    <tr><td>Subnet (edit <i>default</i>)</td><td>Name <span class="v">snet-appservice</span>, Starting address <span class="v">10.20.1.0</span>, Size /24</td><td>Where CloudMart's App Service plan sends its outbound traffic.</td></tr>
+  </table>
+  <p><b>Review + create</b> › <b>Create</b>.</p>
+  <h3>Plan the addresses before the first network</h3>
+  <table>
+    <tr><th style="width:30%">Network</th><th style="width:22%">Range</th><th>Notes</th></tr>
+    <tr><td>Hub</td><td><code>10.0.0.0/16</code></td><td>Shared services (Step 14).</td></tr>
+    <tr><td>CloudMart spoke</td><td><code>10.20.0.0/16</code></td><td>This step; phase 2 in Bicep.</td></tr>
+    <tr><td>Simulated on-premises site</td><td><code>192.168.0.0/16</code></td><td>The learning path's hybrid lab.</td></tr>
+    <tr><td>The next spoke</td><td>for example <code>10.30.0.0/16</code></td><td>Any range nobody else uses.</td></tr>
+  </table>
+  <div class="box warn"><div class="t">Watch out: overlapping ranges can't be connected</div><p>Azure refuses a peering between VNets whose address spaces overlap, and a VPN can't join networks that use the same addresses either. Write down a range for every network you might ever connect, on-premises included, before you create the first one.</p></div>
+  <div class="box check"><div class="t">Check it worked</div><p><code>rg-cloudmart-net-lab</code> now holds two virtual networks. Each one's <b>Overview</b> shows its address space: <code>10.0.0.0/16</code> and <code>10.20.0.0/16</code>.</p></div>
+  <div class="box bicep"><div class="t">Same thing in Bicep</div><p><code>network.bicep</code> builds the real spoke with eight subnets, network security groups and private DNS zones. Its <code>snet-appservice</code> is also delegated to <code>Microsoft.Web/serverFarms</code> so App Service can use it; nothing runs in this lab's subnet, so you can skip that.</p></div>
+</section>
+
+<!-- ------------------------------------------------ STEP 16 -->
+<section class="page" id="s16">
+  <div class="step-head"><div class="step-num"><small>STEP</small><span>16</span></div><div><h2>Peer the hub and the spoke</h2><div class="chips"><span class="chip"><b>TIME</b>5 min</span><span class="chip"><b>COST</b>per GB that crosses it</span><span class="chip"><b>BICEP</b>infra/modules/vnet-peering.bicep</span></div></div></div>
+  <div class="box why"><div class="t">Why</div><p>Peering joins two VNets so their resources reach each other on private IPs. Each side has its own link: the portal creates both at once when you can change both VNets. In a landing zone each owner creates their own side.</p></div>
+  <div class="path"><span class="lbl">Click path</span><span class="p">vnet-cloudmart-lab-hub</span><i>›</i><span class="p">Settings</span><i>›</i><span class="p">Peerings</span><i>›</i><span class="p">+ Add</span></div>
+  <figure>
+    <div class="mock mini">
+      <div class="crumb">Home › vnet-cloudmart-lab-hub | Peerings ›</div>
+      <div class="ttl">Add peering <small>vnet-cloudmart-lab-hub</small></div>
+      <div class="body">
+        <div class="sec">Remote virtual network summary</div>
+        <div class="row"><label class="req">Peering link name <i class="cn">1</i></label><div class="in hl">peer-to-vnet-cloudmart-lab-hub</div></div>
+        <div class="row"><label>Virtual network deployment model</label><div><span class="radio on">Resource manager</span><span class="radio">Classic</span></div></div>
+        <div class="row"><label></label><div><span class="chk">I know my resource ID</span></div></div>
+        <div class="row"><label class="req">Subscription</label><div class="sel">your subscription</div></div>
+        <div class="row"><label class="req">Virtual network <i class="cn">2</i></label><div class="sel hl">vnet-cloudmart-lab (rg-cloudmart-net-lab)</div></div>
+        <div class="sec">Remote virtual network peering settings <i class="cn">3</i></div>
+        <div class="opt"><span class="chk on">Allow 'vnet-cloudmart-lab' to access 'vnet-cloudmart-lab-hub'</span></div>
+        <div class="opt"><span class="chk on hl">Allow 'vnet-cloudmart-lab' to receive forwarded traffic from 'vnet-cloudmart-lab-hub'</span></div>
+        <div class="opt"><span class="chk">Allow gateway or route server in 'vnet-cloudmart-lab' to forward traffic to 'vnet-cloudmart-lab-hub'</span></div>
+        <div class="opt"><span class="chk">Enable 'vnet-cloudmart-lab' to use 'vnet-cloudmart-lab-hub's' remote gateway or route server</span></div>
+        <div class="sec">Local virtual network summary</div>
+        <div class="row"><label class="req">Peering link name <i class="cn">4</i></label><div class="in hl">peer-to-vnet-cloudmart-lab</div></div>
+        <div class="sec">Local virtual network peering settings</div>
+        <div class="opt"><span class="chk on">Allow 'vnet-cloudmart-lab-hub' to access 'vnet-cloudmart-lab'</span></div>
+        <div class="opt"><span class="chk on hl">Allow 'vnet-cloudmart-lab-hub' to receive forwarded traffic from 'vnet-cloudmart-lab'</span></div>
+        <div class="opt"><span class="chk">Allow gateway or route server in 'vnet-cloudmart-lab-hub' to forward traffic to 'vnet-cloudmart-lab'</span></div>
+        <div class="opt"><span class="chk">Enable 'vnet-cloudmart-lab-hub' to use 'vnet-cloudmart-lab's' remote gateway or route server</span></div>
+      </div>
+      <div class="foot"><span class="btn p">Add</span><span class="btn">Cancel</span></div>
+    </div>
+    <figcaption>Simplified illustration. Opened from the hub, so "remote" is the spoke and "local" is the hub.</figcaption>
+  </figure>
+  <ul class="legend one">
+    <li><i class="cn">1</i><b>Remote peering link name</b>: the link created on the <i>spoke</i>, pointing at the hub. CloudMart names each link <code>peer-to-</code> plus the VNet it points at.</li>
+    <li><i class="cn">2</i><b>Virtual network</b>: the spoke, <code>vnet-cloudmart-lab</code>.</li>
+    <li><i class="cn">3</i>Tick <b>access</b> and <b>receive forwarded traffic</b> on both sides. Replies from the internet come back through the firewall with an internet source address: traffic that didn't start in the hub. Without "forwarded traffic" the spoke drops them. Leave both gateway boxes off: the hub has no gateway yet. (The hybrid lab's VPN turns them on, so one gateway serves every spoke: <b>gateway transit</b>.)</li>
+    <li><i class="cn">4</i><b>Local peering link name</b>: the link on the hub, pointing at the spoke. Then <b>Add</b>.</li>
+  </ul>
+  <div class="box check"><div class="t">Check it worked</div><p>Click <b>Refresh</b> after a few seconds: the <b>Peering status</b> changes from <i>Updating</i> to <b>Connected</b>. The spoke's <b>Peerings</b> page lists <code>peer-to-vnet-cloudmart-lab-hub</code>, also Connected. <i>Initiated</i> means only one side exists.</p></div>
+  <div class="box bicep"><div class="t">Same thing in Bicep</div><p><code>vnet-peering.bicep</code>: the two links are two resources, <code>hubToSpoke</code> and <code>spokeToHub</code>.</p></div>
+</section>
+
+<!-- ------------------------------------------------ STEP 17 -->
+<section class="page" id="s17">
+  <div class="step-head"><div class="step-num"><small>STEP</small><span>17</span></div><div><h2>A route table: send the spoke's internet traffic to the hub</h2><div class="chips"><span class="chip"><b>TIME</b>10 min</span><span class="chip"><b>COST</b>free</span><span class="chip"><b>BICEP</b>infra/modules/network.bicep (egressRoutes)</span></div></div></div>
+  <div class="box why"><div class="t">Why</div><p>Azure gives every subnet <b>system routes</b>: one for its own VNet, one for each peered VNet, and <code>0.0.0.0/0</code> (everything else) straight to the internet. A <b>route table</b> holds your own routes, called user-defined routes, and overrides the system ones for the subnets it is attached to. This one sends everything bound for the internet to the firewall instead.</p></div>
+  <h3>17a · Create it, then add the route</h3>
+  <div class="path"><span class="lbl">Click path</span><span class="p">Search</span><i>›</i><span class="p">Route tables</span><i>›</i><span class="p">+ Create</span><i>›</i><span class="p">then Settings › Routes › + Add</span></div>
+  <div class="two">
+    <figure style="margin:0">
+      <div class="mock mini">
+        <div class="ttl" style="padding-top:7px">Create Route table</div>
+        <div class="body">
+          <div class="row"><label class="req">Resource group</label><div class="sel hl">rg-cloudmart-net-lab</div></div>
+          <div class="row"><label class="req">Region</label><div class="sel hl">East US 2</div></div>
+          <div class="row"><label class="req">Name</label><div class="in hl">vnet-cloudmart-lab-egress-rt</div></div>
+          <div class="row"><label>Propagate gateway routes <i class="cn">1</i></label><div><span class="radio">Yes</span><span class="radio on hl">No</span></div></div>
+        </div>
+        <div class="foot"><span class="btn p">Review + create</span></div>
+      </div>
+    </figure>
+    <figure style="margin:0">
+      <div class="mock mini">
+        <div class="ttl" style="padding-top:7px">Add route</div>
+        <div class="body">
+          <div class="row"><label class="req">Route name</label><div class="in hl">internet-via-firewall</div></div>
+          <div class="row"><label class="req">Destination type</label><div class="sel">IP Addresses</div></div>
+          <div class="row"><label class="req">Destination IP addresses/CIDR ranges <i class="cn">2</i></label><div class="in hl">0.0.0.0/0</div></div>
+          <div class="row"><label class="req">Next hop type <i class="cn">3</i></label><div class="sel hl">Virtual appliance</div></div>
+          <div class="row"><label class="req">Next hop address <i class="cn">4</i></label><div class="in hl">10.0.0.4</div></div>
+        </div>
+        <div class="foot"><span class="btn p">Add</span><span class="btn">Cancel</span></div>
+      </div>
+    </figure>
+  </div>
+  <ul class="legend one" style="margin-top:8px">
+    <li><i class="cn">1</i><b>Propagate gateway routes: No.</b> Otherwise a VPN gateway in the hub could hand these subnets a path that skips the firewall.</li>
+    <li><i class="cn">2</i><b><code>0.0.0.0/0</code></b> means "every address": the default route, used when nothing more specific matches.</li>
+    <li><i class="cn">3</i><b>Virtual appliance</b>: a device in your network that forwards traffic, such as a firewall.</li>
+    <li><i class="cn">4</i><b>The firewall's private IP.</b> It is normally <code>10.0.0.4</code>, the first address Azure hands out in <code>AzureFirewallSubnet</code>. If you build Step 18, check its Overview and use the address it shows.</li>
+  </ul>
+  <h3>17b · Attach it to the spoke's subnet</h3>
+  <div class="path"><span class="lbl">Click path</span><span class="p">vnet-cloudmart-lab-egress-rt</span><i>›</i><span class="p">Settings</span><i>›</i><span class="p">Subnets</span><i>›</i><span class="p">+ Associate</span></div>
+  <p>Virtual network <code>vnet-cloudmart-lab</code> · Subnet <code>snet-appservice</code> › <b>OK</b>. Only the subnets you attach follow the route. In CloudMart that's the three app subnets, not the private endpoints' subnet.</p>
+  <div class="box warn"><div class="t">Watch out: a route to nothing is a dead end</div><p>Until a firewall answers at <code>10.0.0.4</code>, anything in <code>snet-appservice</code> has no way to the internet. Nothing runs there in this lab, but in CloudMart it is the API's outbound traffic. That is why the Bicep creates the firewall first and reads its address, instead of guessing <code>.4</code>.</p></div>
+  <div class="box check"><div class="t">Check it worked</div><p>The route table's <b>Subnets</b> page lists <code>snet-appservice</code>, and <b>Routes</b> shows <code>0.0.0.0/0</code> → Virtual appliance <code>10.0.0.4</code>. On the spoke, <b>Subnets</b> › <code>snet-appservice</code> shows the route table too.</p></div>
+  <div class="box bicep"><div class="t">Same thing in Bicep</div><p><code>egressRoutes</code> in <code>network.bicep</code> is this table. <code>disableBgpRoutePropagation: true</code> is "Propagate gateway routes: No", and the route's <code>nextHopIpAddress</code> is read from the firewall that <code>firewall-hub.bicep</code> creates. The <code>routeTable</code> property on each app subnet does what <b>+ Associate</b> did.</p></div>
+</section>
+
+<!-- ------------------------------------------------ STEP 18 -->
+<section class="page" id="s18">
+  <div class="step-head"><div class="step-num"><small>STEP</small><span>18</span></div><div><h2>Optional: Azure Firewall Basic in the hub</h2><div class="chips"><span class="chip"><b>TIME</b>15 min + a few minutes' wait</span><span class="chip"><b>COST</b>≈ US$0.40/hour while it exists</span><span class="chip"><b>BICEP</b>infra/modules/firewall-hub.bicep</span></div></div></div>
+  <div class="box warn"><div class="t">Only if you can delete it today</div><p>The firewall is billed from the moment it is created until it is deleted, even if no traffic passes. Read this step without clicking if you can't delete the group today (5.3).</p></div>
+  <div class="box why"><div class="t">Why</div><p>Azure Firewall is a managed firewall: its rules decide which traffic may pass. <b>Basic</b> is the smallest tier (up to 250 Mbps; threat intelligence can only alert, not block) and the one CloudMart uses.</p></div>
+  <div class="path"><span class="lbl">Click path</span><span class="p">Search</span><i>›</i><span class="p">Firewalls</span><i>›</i><span class="p">+ Create</span></div>
+  <figure>
+    <div class="mock">
+      <div class="crumb">Home › Firewalls ›</div>
+      <div class="ttl">Create a firewall</div>
+      <div class="tabs"><span class="on">Basics</span><span>Tags</span><span>Review + create</span></div>
+      <div class="body">
+        <div class="row"><label class="req">Resource group</label><div class="sel hl">rg-cloudmart-net-lab</div></div>
+        <div class="row"><label class="req">Name</label><div class="in hl">afw-cloudmart-lab</div></div>
+        <div class="row"><label class="req">Region</label><div class="sel hl">East US 2</div></div>
+        <div class="row"><label class="req">Firewall Tier <i class="cn">1</i></label><div><span class="radio">Standard</span><span class="radio">Premium</span><span class="radio on hl">Basic</span></div></div>
+        <div class="row"><label class="req">Firewall management <i class="cn">2</i></label><div><span class="radio on">Use a Firewall Policy to manage this firewall</span></div></div>
+        <div class="row"><label class="req">Firewall policy</label><div><div class="sel hl">(New) afwp-cloudmart-lab</div><span class="lnk">Add new</span></div></div>
+        <div class="row"><label class="req">Choose a virtual network <i class="cn">3</i></label><div><span class="radio">Create new</span><span class="radio on hl">Use existing</span></div></div>
+        <div class="row ind"><label class="req">Virtual network</label><div class="sel hl">vnet-cloudmart-lab-hub (rg-cloudmart-net-lab)</div></div>
+        <div class="row"><label class="req">Public IP address <i class="cn">4</i></label><div><div class="sel hl">(New) pip-afw-cloudmart-lab</div><span class="lnk">Add new</span></div></div>
+        <div class="row"><label class="req">Management public IP address</label><div><div class="sel hl">(New) pip-afw-cloudmart-lab-mgmt</div><span class="lnk">Add new</span></div></div>
+      </div>
+      <div class="foot"><span class="btn p">Review + create</span><span class="btn">Next: Tags &gt;</span></div>
+    </div>
+    <figcaption>Simplified illustration of the Basics tab.</figcaption>
+  </figure>
+  <ul class="legend one">
+    <li><i class="cn">1</i><b>Firewall Tier: Basic.</b> Standard adds DNS proxy and names in network rules; Premium adds TLS inspection. Both cost several times more.</li>
+    <li><i class="cn">2</i><b>A firewall policy</b> holds the rules as a separate resource, so one policy can serve many firewalls. Add new › <span style="font-family:Consolas;background:#fff7d6;padding:0 3px">afwp-cloudmart-lab</span>.</li>
+    <li><i class="cn">3</i><b>Use existing</b> › the hub. The firewall goes into the two subnets you made in Step 14.</li>
+    <li><i class="cn">4</i><b>Two public IPs.</b> Every app's outbound traffic leaves from the first: the one address a partner would allow-list. The second carries Microsoft's management traffic, so your rules can never cut the firewall off. Then <b>Review + create</b> › <b>Create</b>.</li>
+  </ul>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">18b · Check its address</h3>
+  <p>When the deployment finishes, open <code>afw-cloudmart-lab</code> › <b>Overview</b>. Note the <b>private IP</b> (normally <code>10.0.0.4</code>) and the public IP. If the private IP isn't <code>10.0.0.4</code>, edit the route from Step 17 to match.</p>
+  <h3>18c · Allow one site</h3>
+  <div class="path"><span class="lbl">Click path</span><span class="p">afwp-cloudmart-lab</span><i>›</i><span class="p">Application rules</span><i>›</i><span class="p">Add a rule collection</span></div>
+  <table class="fields">
+    <tr><th>Field</th><th>Value</th><th>Why</th></tr>
+    <tr><td>Name</td><td><span class="v">app-dependencies</span></td><td>CloudMart's own collection has this name.</td></tr>
+    <tr><td>Priority</td><td><span class="v">200</span></td><td>Lower numbers are checked first.</td></tr>
+    <tr><td>Rule collection action</td><td>Allow</td><td>An allow-list: what no rule matches is denied.</td></tr>
+    <tr><td>Rule: Name</td><td><span class="v">container-images</span></td><td></td></tr>
+    <tr><td>Source type, Source</td><td>IP address, <span class="v">10.20.1.0/24</span></td><td>Only <code>snet-appservice</code>.</td></tr>
+    <tr><td>Protocol:port</td><td><span class="v">https:443</span></td><td></td></tr>
+    <tr><td>Destination Type, Destination</td><td>FQDN, <span class="v">mcr.microsoft.com</span></td><td>Microsoft's container registry, which CloudMart's Container Apps rule also allows.</td></tr>
+  </table>
+  <p>Click <b>Add</b>. The policy saves in a minute or two.</p>
+  <div class="box note"><div class="t">How the firewall decides</div><ul>
+    <li><b>Network rules</b> (addresses, ports, service tags) are checked before <b>application rules</b> (names, for HTTP and HTTPS).</li>
+    <li>Anything that matches no rule is <b>denied and logged</b>. There is no "deny all" rule to write.</li>
+    <li>Basic can match a name only in an application rule. That's why CloudMart sends Service Bus traffic over HTTPS (AMQP over WebSockets) when the firewall is on.</li>
+  </ul></div>
+  <div class="box check"><div class="t">Check it worked</div><p>The firewall's <b>Overview</b> shows both IPs and the policy. The policy's <b>Application rules</b> page lists <code>app-dependencies</code>. Nothing in this lab sends traffic, so there is nothing to log yet. To watch real requests being allowed and denied, do phase 13 with Bicep (5.3).</p></div>
+  <div class="box bicep"><div class="t">Same thing in Bicep</div><p><code>firewall-hub.bicep</code> declares the two public IPs, the policy (tier Basic), a rule collection group with CloudMart's real allow-list, and the firewall itself. It also adds what you skipped: a diagnostic setting that sends every allow and deny to Log Analytics, in the <code>AZFWApplicationRule</code> and <code>AZFWNetworkRule</code> tables.</p></div>
+</section>
+
+<section class="page" id="p5-code">
+  <h2>5.3 · Cheat sheet, then delete it today</h2>
+  <p class="small muted">CLI commands are shortened to show their shape. The firewall commands need the CLI's <code>azure-firewall</code> extension, which installs itself the first time.</p>
+  <table>
+    <tr><th style="width:20%">What you did in the portal</th><th style="width:57%">Azure CLI (shortened)</th><th>Where in CloudMart's Bicep</th></tr>
+    <tr><td>Hub VNet (Step 14)</td><td><code class="cli">az network vnet create -g rg-cloudmart-net-lab
+  -n vnet-cloudmart-lab-hub --address-prefixes 10.0.0.0/16
+  --subnet-name AzureFirewallSubnet
+  --subnet-prefixes 10.0.0.0/26</code></td><td><code>firewall-hub.bicep</code>: <code>vnet</code></td></tr>
+    <tr><td>Another subnet (14)</td><td><code class="cli">az network vnet subnet create -g …
+  --vnet-name vnet-cloudmart-lab-hub -n GatewaySubnet
+  --address-prefixes 10.0.1.0/27</code></td><td><code>subnets</code> in each VNet</td></tr>
+    <tr><td>Spoke VNet (15)</td><td><code class="cli">az network vnet create -g … -n vnet-cloudmart-lab
+  --address-prefixes 10.20.0.0/16 …</code></td><td><code>network.bicep</code>: <code>vnet</code></td></tr>
+    <tr><td>Peering (16)</td><td><code class="cli">az network vnet peering create -g …
+  --vnet-name vnet-cloudmart-lab-hub
+  -n peer-to-vnet-cloudmart-lab
+  --remote-vnet vnet-cloudmart-lab
+  --allow-vnet-access --allow-forwarded-traffic</code><span class="muted">One side per command: run it again from the spoke.</span></td><td><code>vnet-peering.bicep</code></td></tr>
+    <tr><td>Route table (17)</td><td><code class="cli">az network route-table create -g …
+  -n vnet-cloudmart-lab-egress-rt
+  --disable-bgp-route-propagation true</code></td><td><code>network.bicep</code>: <code>egressRoutes</code></td></tr>
+    <tr><td>Route (17)</td><td><code class="cli">az network route-table route create -g …
+  --route-table-name … -n internet-via-firewall
+  --address-prefix 0.0.0.0/0
+  --next-hop-type VirtualAppliance
+  --next-hop-ip-address 10.0.0.4</code></td><td><code>network.bicep</code>: <code>routes</code></td></tr>
+    <tr><td>Attach to subnet (17)</td><td><code class="cli">az network vnet subnet update -g …
+  --vnet-name vnet-cloudmart-lab -n snet-appservice
+  --route-table vnet-cloudmart-lab-egress-rt</code></td><td><code>routeTable</code> on three app subnets</td></tr>
+    <tr><td>Firewall and policy (18)</td><td><code class="cli">az network firewall policy create -g …
+  -n afwp-cloudmart-lab --sku Basic
+az network firewall create -g … -n afw-cloudmart-lab
+  --tier Basic --firewall-policy afwp-cloudmart-lab …</code></td><td><code>firewall-hub.bicep</code></td></tr>
+  </table>
+  <h3>Delete the lab</h3>
+  <div class="flow">
+    <div><em>1</em><b>Open the group</b><code>rg-cloudmart-net-lab</code> › Overview. It has no lock.</div>
+    <div><em>2</em><b>Delete it</b>Delete resource group › type its name › Delete.</div>
+    <div><em>3</em><b>Wait</b>A firewall takes a few minutes to remove; watch the bell.</div>
+    <div><em>4</em><b>Check</b><b>Resource groups</b> no longer lists it; the next day, Cost analysis shows no firewall cost.</div>
+  </div>
+  <h3>Then do it for real, with Bicep</h3>
+  <p>In <code>infra/main.bicepparam</code>, <code>deployFirewall = true</code> builds all of this in <code>rg-cloudmart-dev</code>. It needs <code>deployNetwork</code> and <code>enablePrivateEndpoints</code>, because the firewall allows only the few public services the apps use. The Bicep adds CloudMart's real allow-list and the firewall's logs. Phase 13 of <code>docs/learning-path.md</code> walks through it: follow a packet, read the <code>AZFW*</code> logs, then break a rule and fix it. Its hybrid lab (<code>deployOnPremSim</code>, <code>deployVpnGateway</code>, <code>deployDnsResolver</code>) fills the hub's other two subnets and turns on gateway transit.</p>
+</section>
+
+<!-- =============================================================== PART 6 -->
+<section class="page" id="p6">
+  <div class="part"><div class="k">Part 6</div><h1>Clean up and reference</h1><p>Delete everything, then keep the troubleshooting table and glossary handy.</p></div>
   <h2>Clean up: delete everything</h2>
   <div class="flow">
     <div><em>1</em><b>Remove the lock</b>rg-cloudmart-lab › Locks › delete <code>no-delete</code>.</div>
@@ -1573,6 +1978,7 @@ az deployment sub create  -l eastus2 -f infra/main.bicep -p infra/main.biceppara
   <ul>
     <li><b>Budgets</b> and <b>Policy assignments</b> scoped to the resource group normally go with it. Check <b>Cost Management</b> › <b>Budgets</b> and <b>Policy</b> › <b>Assignments</b>; delete anything left over.</li>
     <li>If the Function App wizard created an extra storage account or identity outside the group, delete it too (search <i>All resources</i> for "cloudmart").</li>
+    <li>If you did Part 5 and haven't deleted <code>rg-cloudmart-net-lab</code> yet, delete it now (5.3).</li>
     <li>The deployment token and connection strings you copied stop working when the resources are deleted. Delete your notes anyway.</li>
   </ul>
   <div class="box check"><div class="t">Check it worked</div><p><b>Resource groups</b> no longer lists <code>rg-cloudmart-lab</code>. The next day, <b>Cost Management</b> › <b>Cost analysis</b> shows no new cost for it.</p></div>
@@ -1580,7 +1986,7 @@ az deployment sub create  -l eastus2 -f infra/main.bicep -p infra/main.biceppara
 
 <section class="page" id="trouble">
   <h2>Troubleshooting: messages and fixes</h2>
-  <table>
+  <table class="tight">
     <tr><th style="width:34%">What you see</th><th style="width:30%">What it means</th><th>How to fix it</th></tr>
     <tr><td>"The subscription is not registered to use namespace 'Microsoft.…'"</td><td>That service isn't switched on for your subscription yet.</td><td>Subscription › <b>Resource providers</b> › find the namespace › <b>Register</b>; wait for <i>Registered</i>; retry.</td></tr>
     <tr><td>Name "is already taken" / "is not available"</td><td>Vault, storage, web and function app names are global: someone has it.</td><td>Change the digits in your suffix.</td></tr>
@@ -1594,7 +2000,10 @@ az deployment sub create  -l eastus2 -f infra/main.bicep -p infra/main.biceppara
     <tr><td>Shop loads but no products; browser console mentions CORS</td><td>The API doesn't trust the website's address, or the website calls the wrong address.</td><td>Check <code>Cors__AllowedOrigins</code> (Step 10c) and <code>apiBaseUrl</code> (Part 3.3): exact, <code>https://</code>, no trailing slash.</td></tr>
     <tr><td>Image upload fails in Admin</td><td>Storage CORS or the API's storage roles are missing.</td><td>Step 9b (CORS) and Step 8d (Blob Data Contributor + Blob Delegator).</td></tr>
     <tr><td>"…cannot perform delete operation because following scope(s) are locked" (<code>ScopeLocked</code>)</td><td>Your lock from Step 13.</td><td>Remove the lock first.</td></tr>
-    <tr><td>Can't create a vault: name "is already in use" after you deleted it</td><td>It is soft-deleted.</td><td>Purge it (Part 5) or pick another name.</td></tr>
+    <tr><td>Can't create a vault: name "is already in use" after you deleted it</td><td>It is soft-deleted.</td><td>Purge it (Part 6) or pick another name.</td></tr>
+    <tr><td>Peering refused: the address spaces overlap</td><td>Both VNets use some of the same addresses.</td><td>Give the spoke <code>10.20.0.0/16</code> (Step 15).</td></tr>
+    <tr><td>Peering status stays <i>Initiated</i></td><td>Only one of the two links exists.</td><td>Add the other side, or delete it and add both at once (Step 16).</td></tr>
+    <tr><td>The firewall wizard doesn't offer your hub</td><td>The hub lacks a subnet a Basic firewall needs.</td><td>Check both firewall subnets' names and /26 size (Step 14); use the hub's region and group.</td></tr>
     <tr><td>A role "doesn't work" right after assigning it</td><td>Role assignments take a few minutes to spread.</td><td>Wait 5–10 minutes; sign out and in.</td></tr>
   </table>
   <div class="box note"><div class="t">Where Azure tells you more</div><p>Failed deployments: resource group › <b>Deployments</b> › the failed one › <b>Error details</b>. Anything that changed: <b>Activity log</b>. A resource misbehaving: its <b>Diagnose and solve problems</b> page, which often names the cause.</p></div>
@@ -1605,11 +2014,14 @@ az deployment sub create  -l eastus2 -f infra/main.bicep -p infra/main.biceppara
   <div class="two" style="font-size:8.9pt">
     <div>
       <p><b>Action group</b>: a list of people and channels (email, SMS, webhook) an alert notifies.</p>
+      <p><b>Address space</b>: the private IP addresses a virtual network owns, written in CIDR, e.g. 10.0.0.0/16.</p>
       <p><b>App Service plan</b>: the rented machine(s) your web apps run on; you pay for it per hour.</p>
       <p><b>ARM (Azure Resource Manager)</b>: the service behind the portal, CLI and Bicep that checks and carries out every request.</p>
+      <p><b>Azure Firewall</b>: a managed firewall whose rules decide which traffic may pass.</p>
       <p><b>Bicep</b>: Microsoft's language for describing Azure resources in files. Compiles to ARM templates (JSON).</p>
       <p><b>Blade</b>: a page in the portal, such as a resource's Overview.</p>
       <p><b>Blob</b>: a file stored in a storage account container.</p>
+      <p><b>CIDR</b>: a short way to write an address range. 10.0.0.0/16 fixes the first 16 bits: 65,536 addresses.</p>
       <p><b>Cloud Shell</b>: a terminal in the portal with the Azure CLI and Bicep preinstalled.</p>
       <p><b>Control plane</b>: managing a resource (create, configure, delete). Roles: Owner, Contributor, Reader.</p>
       <p><b>CORS</b>: a browser rule; a site must say which other websites may call it.</p>
@@ -1618,12 +2030,14 @@ az deployment sub create  -l eastus2 -f infra/main.bicep -p infra/main.biceppara
       <p><b>Drift</b>: when a resource is changed by hand and no longer matches its Bicep.</p>
       <p><b>Entra ID (Microsoft Entra ID)</b>: Azure's directory of users, groups and app identities. Formerly Azure Active Directory.</p>
       <p><b>Flex Consumption</b>: the serverless plan for Azure Functions: pay per use, scale to zero.</p>
+      <p><b>Hub and spoke</b>: shared network services in one central VNet (the hub), each app in its own VNet (a spoke) peered to it.</p>
       <p><b>Idempotent</b>: running it twice gives the same result as running it once. Bicep deployments are.</p>
+      <p><b>KQL (Kusto Query Language)</b>: the query language for Log Analytics and Application Insights.</p>
     </div>
     <div>
-      <p><b>KQL (Kusto Query Language)</b>: the query language for Log Analytics and Application Insights.</p>
       <p><b>Lock</b>: stops a resource being deleted (Delete) or changed (Read-only), even by Owners.</p>
       <p><b>Managed identity</b>: an identity Azure manages for an app, so the app needs no password or key.</p>
+      <p><b>Peering</b>: a private link between two virtual networks. Not transitive.</p>
       <p><b>Policy (Azure Policy)</b>: rules about what may exist, e.g. "only in East US 2". Effects include Deny, Audit and Modify.</p>
       <p><b>RBAC (role-based access control)</b>: giving a role to someone (or something) at a scope.</p>
       <p><b>Region</b>: a set of datacentres in one geography, e.g. East US 2.</p>
@@ -1631,13 +2045,16 @@ az deployment sub create  -l eastus2 -f infra/main.bicep -p infra/main.biceppara
       <p><b>Resource group</b>: a folder of resources that share a lifecycle.</p>
       <p><b>Resource provider</b>: the Azure service that runs a resource type, e.g. <code>Microsoft.KeyVault</code>.</p>
       <p><b>Role assignment</b>: role + who + scope, e.g. "Key Vault Secrets User for id-…-api on this vault".</p>
+      <p><b>Route table</b>: your own routes (user-defined routes) for the subnets it is attached to.</p>
       <p><b>SAS (shared access signature)</b>: a link that grants narrow, temporary access to storage.</p>
       <p><b>Scope</b>: where a role, policy or lock applies: management group, subscription, resource group or resource.</p>
       <p><b>SKU / pricing tier</b>: the size or edition of a resource, e.g. B1, Standard, Free.</p>
+      <p><b>Subnet</b>: a slice of a virtual network's address space. Resources get their private IPs from it.</p>
       <p><b>Soft delete</b>: deleted things are kept for a while so they can be recovered.</p>
       <p><b>Subscription</b>: the billing and access boundary that resources belong to.</p>
       <p><b>Tag</b>: a name = value label on a resource.</p>
       <p><b>Tenant</b>: your organisation's instance of Microsoft Entra ID.</p>
+      <p><b>Virtual network (VNet)</b>: your private network in Azure, cut into subnets.</p>
       <p><b>What-if</b>: a preview of what a Bicep deployment would change, before it changes anything.</p>
     </div>
   </div>
@@ -1659,7 +2076,7 @@ az deployment sub create  -l eastus2 -f infra/main.bicep -p infra/main.biceppara
     <tr><td>10 · Architecture</td><td><code>deployFrontDoor</code></td><td>Front Door › Origin groups; WAF policy › Managed rules</td></tr>
     <tr><td>11 · Continuity</td><td><code>sqlSecondaryLocation</code>, …</td><td>SQL server › Failover groups › Failover</td></tr>
     <tr><td>12 · Application integration</td><td><code>deployAppConfig</code>, <code>deployRedis</code>, <code>deployApim</code></td><td>App Configuration › Feature manager; Azure Managed Redis › Metrics; API Management › APIs › Test</td></tr>
-    <tr><td>13 · Hybrid networking</td><td><code>deployFirewall</code>; hybrid lab: <code>deployOnPremSim</code>, <code>deployVpnGateway</code>, <code>deployDnsResolver</code></td><td>Firewall policy › Application rules; Virtual network gateway › Connections; DNS private resolver › Inbound endpoints</td></tr>
+    <tr><td>13 · Hybrid networking (Part 5 built its shape)</td><td><code>deployFirewall</code>; hybrid lab: <code>deployOnPremSim</code>, <code>deployVpnGateway</code>, <code>deployDnsResolver</code></td><td>Firewall policy › Application rules; Virtual network gateway › Connections; DNS private resolver › Inbound endpoints</td></tr>
     <tr><td>14 · Data integration and analytics</td><td><code>deployAnalytics</code>, <code>enableClickstreamCapture</code></td><td>Data factory › Launch studio › Monitor › Pipeline runs; the data lake's storage account › Containers</td></tr>
     <tr><td>15 · Migration</td><td><code>deployMigrationLab</code>, <code>migrateProjectLocation</code></td><td>Azure Migrate › Servers, databases and web apps › Assess; the legacy VM › Run command</td></tr>
     <tr><td>16 · Microservices</td><td><code>deployPayments</code>, <code>deployShipping</code></td><td>Storage account › Storage browser › Tables (saga history); Application Insights › Transaction search</td></tr>
@@ -1672,7 +2089,7 @@ az deployment sub create  -l eastus2 -f infra/main.bicep -p infra/main.biceppara
       <li><b>Click to learn, Bicep to build.</b> Look at everything in the portal; change things in the code.</li>
     </ol>
   </div>
-  <p class="small muted" style="margin-top:14px">This guide follows the CloudMart repository's <code>infra/main.bicep</code> with its default switches. Portal screens are simplified illustrations based on Microsoft Learn documentation as of October 2026; Microsoft updates the portal often, so a label or tab may differ slightly from what you see. When in doubt, the search bar and the <b>?</b> help icon in the portal are your friends.</p>
+  <p class="small muted" style="margin-top:14px">Parts 1–4 follow the CloudMart repository's <code>infra/main.bicep</code> with its default switches; Part 5 follows its phase 13 network. Portal screens are simplified illustrations based on Microsoft Learn documentation as of October 2026 (December 2026 for Part 5); Microsoft updates the portal often, so a label or tab may differ slightly from what you see. When in doubt, the search bar and the <b>?</b> help icon in the portal are your friends.</p>
 </section>
 
 </body>

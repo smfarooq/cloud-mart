@@ -2414,7 +2414,7 @@ All links go to official Microsoft documentation.
 
 **In this repository**
 
-- [portal-guide.pdf](portal-guide.pdf): build phase 1 by clicking, for complete beginners
+- [portal-guide.pdf](portal-guide.pdf): build phase 1 (and phase 13's hub and spoke) by clicking, for complete beginners
 - [learning-path.md](learning-path.md): all 16 phases of labs
 - [architecture.svg](architecture.svg), [identity.svg](identity.svg), [operations.svg](operations.svg),
   [continuity.svg](continuity.svg): drawn diagrams of the runtime, identities, deployment and disaster recovery
